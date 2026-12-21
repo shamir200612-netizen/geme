@@ -63,7 +63,7 @@ function draw(){const name=document.getElementById('name').value.trim();
 async function share(){const data={title:'1000円お年玉ゲットチャンス！',
  text:'1000円お年玉ゲットチャンス！残り30人！くじ引いてみて',url:location.href};
  try{if(navigator.share)await navigator.share(data);
-  else{alert('共有メニューから友達に送ってね');return;}
+  else{location.href='https://www.instagram.com/direct/inbox/';return;}
   draws++;localStorage.setItem('geme_draws',draws);upd();}catch(e){}}
 function buildGrid(){const g=document.getElementById('grid');g.innerHTML='';
  for(let i=1;i<=60;i++){const d=document.createElement('div');d.className='cell';d.id='c'+i;d.textContent=i;g.appendChild(d);}}
