@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>お年玉くじ 500円分GETするかも！</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#7f1d1d,#991b1b);color:#fff;text-align:center;padding:20px}
+h1{font-size:28px}.box{background:#fff;color:#222;border-radius:16px;padding:20px;max-width:420px;margin:16px auto}
+button{background:#dc2626;color:#fff;border:none;border-radius:999px;padding:14px 28px;font-size:18px;font-weight:700;cursor:pointer}
+button:disabled{background:#999}.num{font-size:64px;font-weight:800;margin:16px}.small{font-size:13px;color:#666}
+input{padding:12px;border:1px solid #ccc;border-radius:8px;width:80%;font-size:16px;margin:8px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:12px 0}.cell{background:#f3f4f6;border-radius:6px;padding:6px 0;font-size:13px}
+.cell.win{background:#fbbf24;font-weight:800}.cell.fake{background:#fde68a}</style></head><body>
+<h1>🎍 お年玉くじ 🎍</h1><p>当たりでお年玉500円分GETするかも！</p>
+<div class="box" id="main">
+<p>くじを引く（当たり確率 1/100）</p>
+<div class="num" id="result">？</div>
+<button id="drawBtn" onclick="draw()">くじを引く</button>
+<p class="small">共有1回で、もう1回引けます</p>
+<button onclick="share()" style="background:#2563eb">共有してもう1回</button>
+<p class="small" id="left"></p>
+</div>
+<div class="box hidden" id="roulette" style="display:none">
+<h2>🎉 当たり！ルーレット本番</h2>
+<p>1〜60の番号ルーレット。止まった番号が当たり番号（1・12）なら500円分GET！</p>
+<div class="num" id="rnum">--</div>
+<button id="spinBtn" onclick="spin()">ルーレットを回す</button>
+<div class="grid" id="grid"></div>
+<p id="rresult"></p>
+</div>
+<div class="box" id="claim" style="display:none">
+<h2>🎊 おめでとう！</h2>
+<p>受け取りのためメールアドレスを書いてね</p>
+<input id="mail" type="email" placeholder="メールアドレス">
+<button onclick="sendCode()">認証コードを送信</button>
+<div id="codeArea" style="display:none">
+<input id="code" inputmode="numeric" placeholder="認証コード">
+<button onclick="verify()">確認する</button>
+</div><p id="claimMsg"></p>
+</div>
+<script>
+let draws=+localStorage.getItem('geme_draws')||1,shared=false,myCode='';
+function upd(){document.getElementById('left').textContent='残り '+draws+' 回';document.getElementById('drawBtn').disabled=draws<=0}
+upd();
+function draw(){if(draws<=0)return;draws--;localStorage.setItem('geme_draws',draws);upd();
+ const el=document.getElementById('result');let n=0;
+ const iv=setInterval(()=>{el.textContent=Math.floor(Math.random()*100)+1;if(++n>20){clearInterval(iv);
+  const win=Math.random()<0.01;el.textContent=win?'当たり！':'はずれ';
+  if(win){document.getElementById('main').style.display='none';document.getElementById('roulette').style.display='block';buildGrid();}
+ }},60);}
+async function share(){const data={title:'お年玉くじ',text:'お年玉500円分GETするかも！くじ引いてみて',url:location.href};
+ try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(location.href);alert('リンクをコピーしました。友達に送ってね');}
+ draws++;localStorage.setItem('geme_draws',draws);upd();}catch(e){}}
+function buildGrid(){const g=document.getElementById('grid');g.innerHTML='';
+ for(let i=1;i<=60;i++){const d=document.createElement('div');d.className='cell';d.id='c'+i;d.textContent=i;g.appendChild(d);}}
+function spin(){document.getElementById('spinBtn').disabled=true;const el=document.getElementById('rnum');let n=0;
+ const final=Math.floor(Math.random()*60)+1;
+ const iv=setInterval(()=>{el.textContent=Math.floor(Math.random()*60)+1;if(++n>40){clearInterval(iv);el.textContent=final;reveal(final);}},70);}
+function reveal(final){const win=(final===1||final===12);
+ // 結果発表で全部ひっくり返して当たり位置を見せる
+ setTimeout(()=>{for(let i=1;i<=60;i++){const c=document.getElementById('c'+i);
+   if(i===1||i===12)c.classList.add('win');
+   else if([5,9,18,23,31,37,44,52].includes(i))c.classList.add('fake');}
+  document.getElementById('rresult').innerHTML=win?'🎊 当たり番号！500円分GET！':
+   '結果は '+final+'。当たりは1と12でした。こんだけ当たりあったのにー、惜しい！<br><span class="small">※黄色は演出表示です。当たり番号は1・12の2つです。</span>';
+  if(win){document.getElementById('roulette').style.display='none';document.getElementById('claim').style.display='block';}
+ },600);}
+function sendCode(){const m=document.getElementById('mail').value.trim();
+ if(!/^\S+@\S+\.\S+$/.test(m))return alert('メールアドレスを確認してね');
+ myCode=String(Math.floor(100000+Math.random()*900000));
+ // GAS連携用（URL設定後に送信）
+ document.getElementById('codeArea').style.display='block';
+ document.getElementById('claimMsg').textContent='認証コードを送信しました（デモ表示: '+myCode+'）';}
+function verify(){if(document.getElementById('code').value.trim()===myCode)
+ document.getElementById('claimMsg').textContent='確認できました。メールアドレス宛にお正月に送信します。';
+ else document.getElementById('claimMsg').textContent='コードが違います。';}
+</script></body></html>
