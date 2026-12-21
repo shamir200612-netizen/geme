@@ -82,10 +82,12 @@ function reveal(final){const win=(final===1||final===12);
  },600);}
 function sendCode(){const m=document.getElementById('mail').value.trim();
  if(!/^\S+@\S+\.\S+$/.test(m))return alert('メールアドレスを確認してね');
- myCode=String(Math.floor(100000+Math.random()*900000));
+ fetch('https://script.google.com/macros/s/AKfycbzILrQ3Rv3lggFB1NLfODgymEKQyJZxbHFPdukvqgoytdh63858gmpZ80Ak9ZWZgKU/exec',{method:'POST',body:JSON.stringify({action:'sendCode',email:m})});
  document.getElementById('codeArea').style.display='block';
- document.getElementById('claimMsg').textContent='認証コードを送信しました（デモ表示: '+myCode+'）';}
-function verify(){document.getElementById('claimMsg').textContent=
- document.getElementById('code').value.trim()===myCode?
+ document.getElementById('claimMsg').textContent='認証コードを送信しました。メールを確認してね';}
+async function verify(){const m=document.getElementById('mail').value.trim();
+ const r=await fetch('https://script.google.com/macros/s/AKfycbzILrQ3Rv3lggFB1NLfODgymEKQyJZxbHFPdukvqgoytdh63858gmpZ80Ak9ZWZgKU/exec',{method:'POST',body:JSON.stringify({action:'verify',email:m,code:document.getElementById('code').value.trim()})});
+ const j=await r.json();
+ document.getElementById('claimMsg').textContent=j.ok?
  '確認できました。メールアドレス宛にお正月に送信します。':'コードが違います。';}
 </script></body></html>
